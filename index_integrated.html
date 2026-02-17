@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Herramientas Clinicas - Integrado</title>
+  <style>
+    html, body { height:100%; margin:0; }
+    body {
+      background-color: orange;
+      background-image: none;
+      /* background-image removed to delete bull in top-left */
+      /* background-repeat: no-repeat; */
+      /* background-position: left top; */
+      /* background-size: 160px auto; */
+      font-family: Arial, Helvetica, sans-serif;
+      color: #222;
+      padding: 24px;
+      display: flex;
+      align-items: flex-start;
+    }
+    .container { max-width: 1000px; margin: 24px auto; background: rgba(255,255,255,0.95); padding: 22px; border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.14); }
+    h1 { margin-top: 0; font-size:1.6rem; font-family: 'Calculator', 'Courier New', monospace; }
+    .subtitle { margin-top:6px; color:#444; font-weight:500; margin-bottom:12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 18px; }
+    .section { padding:12px; border-radius:6px; background: #fff; border: 1px solid black; }
+    .section h2 { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-family: 'Calculator', 'Courier New', monospace; }
+    label { display:block; margin:6px 0 4px; font-weight:600; }
+    input[type="text"], input[type="number"], textarea, select { width:100%; padding:8px; border-radius:6px; border:1px solid #ddd; box-sizing:border-box; }
+    textarea { min-height:120px; font-family: inherit; }
+    button { margin-top:8px; padding:8px 12px; border-radius:6px; border:0; background:#0b78d1; color:white; cursor:pointer; }
+    .small { padding:6px 8px; font-size:0.95rem; }
+    .result { white-space:pre-wrap; background:#f9f9f9; padding:10px; border-radius:6px; border:1px solid #eee; }
+    .fav { display:inline-block; margin:4px 6px 4px 0; padding:6px 8px; background:#eee; border-radius:6px; cursor:pointer; }
+    .fav.selected { background:#cde7ff; }
+    .full { grid-column: 1 / -1; }
+    /* Cabecera centrada: imagen visible completa y responsiva */
+    .site-header { text-align:center; margin:0 auto 16px; }
+    .site-header-image { width:50%; max-width:490px; height:auto; display:block; margin:0 auto; object-fit:contain; }
+    .formula { font-size:0.95rem; color:#333; background:#f6f9ff; padding:10px; border-radius:6px; border:1px solid #e3eefc; margin-top:8px; }
+    details.formula details-summary { }
+    details.formula summary { cursor:pointer; font-weight:600; }
+    .sidebar { width: 300px; padding: 30px; background: rgba(255,255,255,0.95); border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.14); margin-right: 20px; border: 1px solid black; }
+    .sidebar h3 { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-family: 'Calculator', 'Courier New', monospace; font-size: 1.4em; }
+    .main { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h3>RECURSOS UTILES</h3>
+    <p><img src="logoseup.png" alt="SEUP" style="width:80px; height:60px; vertical-align:middle;"> <a href="https://seup.org/protocolos/" target="_blank">Protocolos SEUP</a></p>
+    <p><img src="logoseup.png" alt="SEUP" style="width:80px; height:60px; vertical-align:middle;"> <a href="https://toxseup.org/" target="_blank">ToxSEUP</a></p>
+    <p><img src="logoaep.png" alt="AEP" style="width:80px; height:60px; vertical-align:middle;"> <a href="https://www.aeped.es/comites/cm/pediamecum" target="_blank">Pediamecum</a></p>
+    <p><img src="guiaabe.png" alt="ABE" style="width:80px; height:60px; vertical-align:middle;"> <a href="https://www.guia-abe.es/" target="_blank">Guía ABE</a></p>
+  </div>
+  <div class="main">
+  <div class="site-header">
+    <img src="banner.png" alt="PEDICAL banner" class="site-header-image" />
+  </div>
+  <div class="container">
+    <h1>HERRAMIENTAS CLINICAS</h1>
+    <div class="grid">
+      <section class="section" id="dosisSection">
+        <h2>DOSIS</h2>
+        <label for="weightKg">Peso (kg)</label>
+        <input id="weightKg" type="number" step="any" />
+        <select id="drugSelect" style="display:none; width:100%; padding:8px; border-radius:6px; border:1px solid #ddd; box-sizing:border-box; margin-top:8px;"></select>
+        <label for="drugName">Fármaco / Principio activo</label>
+        <input id="drugName" type="text" placeholder="p. ej. Paracetamol" />
+        <select id="drugVariant" style="display:none"></select>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <div style="flex:1">
+            <label for="doseMgKg">Dosis (mg/kg)</label>
+            <input id="doseMgKg" type="number" step="any" />
+          </div>
+        </div>
+        <label for="freqHrs">Frecuencia (h) — opcional</label>
+        <input id="freqHrs" type="number" step="any" />
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+          <button id="calcDoseBtn" class="small">Calcular dosis</button>
+          <div id="doseResult" class="result" style="flex:1">Resultado aquí</div>
+        </div>
+        <div id="drugNote" style="margin-top:8px;color:#444"></div>
+      </section>
+
+      <section class="section" id="sueroSection">
+        <h2>SUEROS</h2>
+        <label for="weightKgFluids">Peso (kg)</label>
+        <input id="weightKgFluids" type="number" step="any" />
+        <label for="patientSex">Sexo</label>
+        <select id="patientSex">
+          <option value="male">Hombre</option>
+          <option value="female">Mujer</option>
+        </select>
+        <label for="dehydrationPercent">Deshidratación estimada (%)</label>
+        <select id="dehydrationPercent">
+          <option value="0">Ninguna</option>
+          <option value="3">3 %</option>
+          <option value="5">5 %</option>
+          <option value="10">10 %</option>
+        </select>
+        <details class="formula">
+          <summary>¿Cómo se calcula? (ver fórmula)</summary>
+          <div style="margin-top:8px;">
+            <strong>Holliday‑Segar (mantenimiento en 24 h):</strong>
+            <ul>
+              <li>0–10 kg: 100 ml/kg/día</li>
+              <li>10–20 kg: 1000 ml + 50 ml/kg por cada kg >10</li>
+              <li>>20 kg: 1500 ml + 20 ml/kg por cada kg >20</li>
+            </ul>
+            <strong>Deshidratación:</strong> volumen extra = porcentaje (%) × peso (kg) × 10 (ml).<br>
+            <strong>Tope diario:</strong> 2500 ml/día (hombres) / 2000 ml/día (mujeres).<br>
+            <strong>Ritmo por hora:</strong> total aplicado ÷ 24 h. Velocidad habitual máxima: 85 ml/h — si el ritmo es superior, se mostrará en <strong>negrita</strong>.
+            <div style="margin-top:6px; font-size:0.95rem; color:#444">Ejemplo: niño de 12 kg → mantenimiento = 1000 + (2×50)=1100 ml/24h. Si deshidratación 5% → extra = 0.05×12×1000? (usar fórmula: 5×12×10 = 600 ml) → total = 1700 ml/24h → ritmo ≈ 70.8 ml/h.</div>
+          </div>
+        </details>
+        <label for="bolusMlKg">Bolo (ml/kg) — opcional</label>
+        <input id="bolusMlKg" type="number" step="any" />
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+          <button id="calcFluidsBtn" class="small">Calcular sueros</button>
+          <div id="fluidsResult" class="result" style="flex:1">Resultado aquí</div>
+        </div>
+      </section>
+
+       <section class="section" id="sueroSection">
+        <h2>SUEROS LACTANTES 1-3 MESES</h2>
+       <summary>Suero salino 0.45% (77mEq de Na) 500 ml + SG al 50% (50 gr de glucosa en 100 ml) 50 ml + ClK2M (2 mEq de K en 1 ml) 5 ml. 100 ml/kg/dia</summary> 
+       </section>
+
+      <section class="section" id="analiticasSection">
+        <h2>ANALITICAS</h2>
+        <label for="inputLabs">Pega aquí la analítica (texto)</label>
+        <textarea id="inputLabs" placeholder="Copiar-pegar salida de laboratorio"></textarea>
+        <div style="margin-top:8px; display:flex; gap:8px;">
+          <button id="parseLabsBtn" class="small">Analizar</button>
+          <button id="clearLabsBtn" class="small">Limpiar</button>
+          <button id="loadExampleBtn" class="small">Ejemplo</button>
+        </div>
+        <div id="labsOutput" class="result" style="margin-top:10px">Salida de analítica</div>
+      </section>
+
+      <section class="section" id="neonatalFluidsSection">
+        <h2>SUEROS NEONATOS</h2>
+        <label>Fase</label>
+        <div style="display:flex; gap:10px; margin-bottom:8px;">
+          <label><input type="radio" name="fase" value="prediuretica" checked> Prediurética</label>
+          <label><input type="radio" name="fase" value="diuretica"> Diurética</label>
+        </div>
+        <div id="prediureticaInputs">
+          <label for="pesoPred">Peso (kg)</label>
+          <input id="pesoPred" type="number" step="any" />
+          <label for="mlKgDia">Líquidos (ml/kg/día)</label>
+          <input id="mlKgDia" type="number" step="any" />
+          <label for="calcioMeqKg">Calcio (mEq/kg/día)</label>
+          <input id="calcioMeqKg" type="number" step="any" />
+        </div>
+        <div id="diureticaInputs" style="display:none;">
+          <label for="pesoDiur">Peso (kg)</label>
+          <input id="pesoDiur" type="number" step="any" />
+          <label for="mlKgDiaDiur">Líquidos (ml/kg/día)</label>
+          <input id="mlKgDiaDiur" type="number" step="any" />
+          <label for="naMeqKg">Na (mEq/kg/día)</label>
+          <input id="naMeqKg" type="number" step="any" />
+          <label for="kMeqKg">K (mEq/kg/día)</label>
+          <input id="kMeqKg" type="number" step="any" />
+          <label for="caMeqKg">Ca (mEq/kg/día)</label>
+          <input id="caMeqKg" type="number" step="any" />
+        </div>
+        <details class="formula">
+          <summary>¿Cómo se calcula? (ver fórmula)</summary>
+          <div id="prediureticaFormula">
+            <strong>Fase Prediurética:</strong>
+            <ul>
+              <li>Rangos de líquidos: ≤1.5 kg: 80-90 ml/kg/día; 1.5-2.5 kg: 70-80; ≥2.5 kg: 60-80</li>
+              <li>Calcio: 1-2 mEq/kg/día</li>
+              <li>Volumen total = peso × ml/kg/día</li>
+              <li>Ritmo = volumen total / 24</li>
+              <li>ml Gluconato Cálcico 10% = calcio total / 0.46</li>
+              <li>Volumen SG 10% = volumen total - ml GC 10%</li>
+              <li>Glucosa = (vol SG 10% × 0.10) × 1000 / (peso × 1440) mg/kg/min</li>
+            </ul>
+          </div>
+          <div id="diureticaFormula" style="display:none;">
+            <strong>Fase Diurética:</strong>
+            <ul>
+              <li>Rangos de líquidos: ≤1.5 kg: 90-120 ml/kg/día; 1.5-2.5 kg: 80-120; ≥2.5 kg: 70-120</li>
+              <li>Na: 2-4 mEq/kg/día</li>
+              <li>K: 1-2 mEq/kg/día</li>
+              <li>Ca: 1-2 mEq/kg/día</li>
+              <li>Volumen total = peso × ml/kg/día</li>
+              <li>Ritmo = volumen total / 24</li>
+              <li>ml ClNa 20% = Na total / 3.4</li>
+              <li>ml ClK 2M = K total / 2</li>
+              <li>ml Gluconato Cálcico 10% = Ca total / 0.46</li>
+              <li>Volumen SG 10% = volumen total - (ml ClNa + ml ClK + ml GC)</li>
+              <li>Glucosa = (vol SG 10% × 0.10) × 1000 / (peso × 1440) mg/kg/min</li>
+            </ul>
+          </div>
+        </details>
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+          <button id="calcNeonatalFluidsBtn" class="small">Calcular sueros neonatos</button>
+          <div id="neonatalFluidsResult" class="result" style="flex:1">Resultado aquí</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  </div>
+
+  <script>
+// Inlined from app.js - lógica para dosis, sueros y parsing de analíticas
+document.addEventListener('DOMContentLoaded', () => {
+// Ejemplo de analítica para pruebas
+const SAMPLE_LABS = `Leucocitos 6.4 x10^9/L
+Hematíes 4.8 x10^12/L
+Hemoglobina 14.2 g/dL
+Hematocrito 42 %
+VCM 87 fL
+Plaquetas 250 x10^9/L
+% linfocitos 30 %
+% segmentados 60 %
+Protrombina 12 s
+INR 1.0
+Glucosa 95 mg/dL
+Urea 30 mg/dL
+Creatinina 0.9 mg/dL
+Sodio 140 mmol/L
+Potasio 4.2 mmol/L
+Paracetamol 12.5 mg/L (R: 10-20)
+`;
+
+// --- UTILIDADES DE PARSEO (adaptado y extendido) ---
+function buscarParametroConUnidadesObj(texto, parametros) {
+  for (let parametro of parametros) {
+    // Buscar si está marcado como Pendiente
+    const regexPendiente = new RegExp(parametro + "[^\\n]*Pendiente", "i");
+    if (regexPendiente.test(texto)) return { text: 'Pendiente', abnormal: false };
+
+    // Buscar valor, unidad y posible rango entre paréntesis
+    const regex = new RegExp(parametro + "[^\\d\\n]*([\\d]+\.?\\d*)\\s*([^\\n\\(]*)\\s*(?:\\(([^\\)]*)\\))?", "i");
+    const match = texto.match(regex);
+    if (match) {
+      const valorNum = parseFloat(match[1]);
+      let unidad = (match[2] || "").trim();
+      unidad = unidad.split("(")[0].trim();
+      unidad = unidad.split("\n")[0].trim();
+      const rango = (match[3] || "").trim();
+
+      // Detectar asterisco en la misma línea o cerca
+      // (simplificar: si aparece '*' en la misma línea del parámetro)
+      const surroundRegex = new RegExp(parametro + "[^\\n]*\\*", "i");
+      let abnormal = false;
+      if (surroundRegex.test(texto)) abnormal = true;
+
+      // Si hay rango en paréntesis con formato num-num, comprobar si fuera de rango
+      const rmatch = rango.match(/([0-9]+(?:\\.[0-9]+)?)\\s*-\\s*([0-9]+(?:\\.[0-9]+)?)/);
+      if (rmatch && !isNaN(valorNum)) {
+        const low = parseFloat(rmatch[1]);
+        const high = parseFloat(rmatch[2]);
+        if (valorNum < low || valorNum > high) abnormal = true;
+      }
+
+      return { text: match[1] + (unidad ? ' ' + unidad : ''), abnormal };
+    }
+  }
+  return null;
+}
+
+function buscarParacetamolObj(texto) {
+  const regexPendiente = /Paracetamol[^\n]*Pendiente/i;
+  if (regexPendiente.test(texto)) return { text: 'Pendiente', abnormal: false };
+  const regex = /Paracetamol[^\d\n]*(\d+\.?\d*)\s*([^\n]+)/i;
+  const match = texto.match(regex);
+  if (match) {
+    const valorNum = parseFloat(match[1]);
+    let info = match[2].trim().replace(/\n/g, ' ').trim();
+    let abnormal = false;
+    if (texto.match(/Paracetamol[^\n]*\*/i)) abnormal = true;
+    const rmatch = info.match(/([0-9]+(?:\.[0-9]+)?)\s*-\s*([0-9]+(?:\.[0-9]+)?)/);
+    if (rmatch && !isNaN(valorNum)) {
+      const low = parseFloat(rmatch[1]), high = parseFloat(rmatch[2]);
+      if (valorNum < low || valorNum > high) abnormal = true;
+    }
+    return { text: match[1] + ' ' + info, abnormal };
+  }
+  return null;
+}
+
+function wrap(valText, abnormal) {
+  return abnormal ? `<strong>${valText}</strong>` : valText;
+}
+
+function boldNumberInText(s) {
+  const numberRegex = /(\d+(?:\.\d+)?)/;
+  return s.replace(numberRegex, '<strong>$1</strong>');
+}
+
+function formatParam(name, res) {
+  if (!res) return null;
+  const valueHtml = res.abnormal ? boldNumberInText(res.text) : res.text;
+  return `${name} ${valueHtml}`;
+}
+
+function parseLabs(textoOriginal) {
+  if (!textoOriginal || textoOriginal.trim() === "") return 'Por favor, pega los datos de la analítica.';
+
+  const lineas = textoOriginal.split("\n");
+  let otros = "";
+
+  const parametrosConocidos = [
+    "Leucocitos", "Hematíes", "Hemoglobina", "Hematocrito", "VCM", "HCM", "CHCM", "RDW",
+    "Volumen corpuscular medio", "Hemoglobina corpuscular media",
+    "Plaquetas", "VPM", "Volumen plaquetar medio",
+    "linfocitos", "monocitos", "segmentados", "eosinófilos", "basófilos", "neutrófilos",
+    "V. Absoluto", "Absoluto",
+    "Protrombina", "Quick", "INR", "TTPA", "TTP Ratio", "Fibrinógeno", "Dímero",
+    "Glucosa", "Urea", "BUN", "Bilirrubina", "ALAT", "GOT", "GPT", "ALT", "AST",
+    "CK", "Creatinina", "hemólisis",
+    "Sodio", "Potasio", "Cloro", "Magnesio", "Calcio",
+    "Proteína C", "Albúmina", "procalcitonina", "PCR",
+    "pH", "pCO2", "pO2", "bicarbonato", "HCO3", "lactato", "amonio", "anión gap", "anion gap", "CO2 total",
+    "densidad", "aspecto", "color", "nitritos", "proteínas", "cetonas", "urobilinógeno",
+    "bilirrubina", "sangre", "hemoglobina", "eritrocitos", "hematíes", "piocitos",
+    "células epiteliales", "cilindros", "cristales", "bacterias", "mucus", "levaduras",
+    "valores de referencia", "gasometría venosa", "prediabetes"
+  ];
+
+  for (let linea of lineas) {
+    linea = linea.trim();
+    if (linea.length > 0) {
+      let esConocido = false;
+      for (let param of parametrosConocidos) {
+        if (linea.toLowerCase().includes(param.toLowerCase())) { esConocido = true; break; }
+      }
+      if (!esConocido && (/\d/.test(linea) || linea.toLowerCase().includes("pendiente"))) {
+        otros += linea + "\n";
+      }
+    }
+  }
+
+  // Construir secciones en HTML
+  let resultado = "";
+
+  // Hemograma
+  let parametrosHemograma = [];
+  let res = buscarParametroConUnidadesObj(textoOriginal, ["Leucocitos", "Leukocitos"]);
+  if (res) parametrosHemograma.push(formatParam('Leucocitos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Hematíes", "Hematies"]);
+  if (res) parametrosHemograma.push(formatParam('Hematíes', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Hemoglobina"]);
+  if (res) parametrosHemograma.push(formatParam('Hemoglobina', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Hematocrito"]);
+  if (res) parametrosHemograma.push(formatParam('Hematocrito', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["VCM"]);
+  if (!res) res = buscarParametroConUnidadesObj(textoOriginal, ["Volumen corpuscular medio"]);
+  if (res) parametrosHemograma.push(formatParam('VCM', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["HCM"]);
+  if (!res) res = buscarParametroConUnidadesObj(textoOriginal, ["Hemoglobina corpuscular media"]);
+  if (res) parametrosHemograma.push(formatParam('HCM', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["CHCM"]);
+  if (res) parametrosHemograma.push(formatParam('CHCM', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["RDW"]);
+  if (res) parametrosHemograma.push(formatParam('RDW', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Plaquetas"]);
+  if (res) parametrosHemograma.push(formatParam('Plaquetas', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["VPM"]);
+  if (!res) res = buscarParametroConUnidadesObj(textoOriginal, ["Volumen plaquetar medio"]);
+  if (res) parametrosHemograma.push(formatParam('VPM', res));
+
+  // Fórmula
+  let parametrosFormula = [];
+  res = buscarParametroConUnidadesObj(textoOriginal, ["% linfocitos", "linfocitos %"]);
+  if (res) parametrosFormula.push(formatParam('% linfocitos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["% monocitos", "monocitos %"]);
+  if (res) parametrosFormula.push(formatParam('% monocitos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["% segmentados", "% neutrófilos", "% neutrofilos", "segmentados %", "neutrófilos %"]);
+  if (res) parametrosFormula.push(formatParam('% segmentados', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["% eosinófilos", "% eosinofilos", "eosinófilos %"]);
+  if (res) parametrosFormula.push(formatParam('% eosinófilos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["% basófilos", "% basofilos", "basófilos %"]);
+  if (res) parametrosFormula.push(formatParam('% basófilos', res));
+
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Linfocitos \\(V\\. Absoluto\\)", "Linfocitos (V. Absoluto)"]);
+  if (res) parametrosFormula.push(formatParam('Linfocitos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Monocitos \\(V\\. Absoluto\\)", "Monocitos (V. Absoluto)"]);
+  if (res) parametrosFormula.push(formatParam('Monocitos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Neutrofilos \\(V\\. Absoluto\\)", "Neutrófilos \\(V\\. Absoluto\\)", "Neutrofilos (V. Absoluto)", "Neutrófilos (V. Absoluto)"]);
+  if (res) parametrosFormula.push(formatParam('Neutrófilos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Eosinófilos \\(V\\. Absoluto\\)", "Eosinofilos \\(V\\. Absoluto\\)", "Eosinófilos (V. Absoluto)", "Eosinofilos (V. Absoluto)"]);
+  if (res) parametrosFormula.push(formatParam('Eosinófilos', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Basófilos \\(V\\. Absoluto\\)", "Basofilos \\(V\\. Absoluto\\)", "Basófilos (V. Absoluto)", "Basofilos (V. Absoluto)"]);
+  if (res) parametrosFormula.push(formatParam('Basófilos', res));
+
+  if (parametrosHemograma.length > 0 || parametrosFormula.length > 0) {
+    resultado += `.- Hemograma: ${parametrosHemograma.join('; ')}`;
+    if (parametrosFormula.length > 0) resultado += `; Fórmula: ${parametrosFormula.join('; ')}`;
+    resultado += "<br><br>";
+  }
+
+  // Coagulación
+  let parametrosCoagulacion = [];
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Protrombina", "Tiempo de Protrombina"]);
+  if (res) parametrosCoagulacion.push(formatParam('Tiempo de Protrombina', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Quick"]);
+  if (res) parametrosCoagulacion.push(formatParam('Indice de Quick', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["INR"]);
+  if (res) parametrosCoagulacion.push(formatParam('INR', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["TTPA"]);
+  if (res) parametrosCoagulacion.push(formatParam('TTPA', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["TTP Ratio"]);
+  if (res) parametrosCoagulacion.push(formatParam('TTP Ratio', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Fibrinógeno", "Fibrinogeno"]);
+  if (res) parametrosCoagulacion.push(formatParam('Fibrinógeno', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Dímero", "Dimero"]);
+  if (res) parametrosCoagulacion.push(formatParam('Dímero D', res));
+  if (parametrosCoagulacion.length > 0) resultado += `.- Coagulación: ${parametrosCoagulacion.join('; ')}<br><br>`;
+
+  // Bioquímica
+  let parametrosBioquimica = [];
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Glucosa"]);
+  if (res) parametrosBioquimica.push(formatParam('Glucosa', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Urea"]);
+  if (res) parametrosBioquimica.push(formatParam('Urea', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["BUN"]);
+  if (res) parametrosBioquimica.push(formatParam('BUN', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Bilirrubina total"]);
+  if (res) parametrosBioquimica.push(formatParam('Bilirrubina total', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["ALAT \\(GPT\\)", "ALAT", "GPT", "ALT"]);
+  if (res) parametrosBioquimica.push(formatParam('ALAT', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["GOT", "AST"]);
+  if (res) parametrosBioquimica.push(formatParam('GOT', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["CK"]);
+  if (res) parametrosBioquimica.push(formatParam('CK', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Creatinina"]);
+  if (res) parametrosBioquimica.push(formatParam('Creatinina', res));
+  if (parametrosBioquimica.length > 0) resultado += `.- Bioquímica: ${parametrosBioquimica.join('; ')}<br><br>`;
+
+  // Iones
+  let parametrosIones = [];
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Sodio"]);
+  if (res) parametrosIones.push(formatParam('Sodio', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Potasio"]);
+  if (res) parametrosIones.push(formatParam('Potasio', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Cloro"]);
+  if (res) parametrosIones.push(formatParam('Cloro', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Magnesio"]);
+  if (res) parametrosIones.push(formatParam('Magnesio', res));
+  if (parametrosIones.length > 0) resultado += `.- Iones: ${parametrosIones.join('; ')}<br><br>`;
+
+  // Proteínas
+  let parametrosProteinas = [];
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Proteína C reactiva", "Proteina C reactiva", "PCR"]);
+  if (res) parametrosProteinas.push(formatParam('Proteína C Reactiva', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Albúmina", "Albumina"]);
+  if (res) parametrosProteinas.push(formatParam('Albúmina', res));
+  if (parametrosProteinas.length > 0) resultado += `.- Proteínas: ${parametrosProteinas.join('; ')}<br><br>`;
+
+  // Gasometría y sistemático
+  let parametrosGasometria = [];
+  res = buscarParametroConUnidadesObj(textoOriginal, ["pH"]);
+  if (res) parametrosGasometria.push(formatParam('pH', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["pCO2", "PCO2"]);
+  if (res) parametrosGasometria.push(formatParam('pCO2', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["pO2", "PO2"]);
+  if (res) parametrosGasometria.push(formatParam('pO2', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Bicarbonato", "HCO3"]);
+  if (res) parametrosGasometria.push(formatParam('Bicarbonato', res));
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Lactato"]);
+  if (res) parametrosGasometria.push(formatParam('Lactato', res));
+  if (parametrosGasometria.length > 0) resultado += `.- Gasometría venosa: ${parametrosGasometria.join('; ')}<br><br>`;
+
+  // Sistemático de orina (básico)
+  let parametrosSistematico = [];
+  const regexPhOrina = /pH\s*(?:orina|urinario|sistemático)?[^\d\n]*(\d+\.?\d*)/i;
+  const matchPhOrina = textoOriginal.match(regexPhOrina);
+  if (matchPhOrina) parametrosSistematico.push(`pH ${matchPhOrina[1]}`);
+  res = buscarParametroConUnidadesObj(textoOriginal, ["Densidad"]);
+  if (res) parametrosSistematico.push(formatParam('Densidad', res));
+  const regexAspecto = /Aspecto[^\n]*:\s*([^\n\(]+)/i;
+  const matchAspecto = textoOriginal.match(regexAspecto);
+  if (matchAspecto) parametrosSistematico.push(`Aspecto ${matchAspecto[1].trim()}`);
+  const regexColor = /Color[^\n]*:\s*([^\n\(]+)/i;
+  const matchColor = textoOriginal.match(regexColor);
+  if (matchColor) parametrosSistematico.push(`Color ${matchColor[1].trim()}`);
+  if (parametrosSistematico.length > 0) resultado += `.- Sistemático: ${parametrosSistematico.join('; ')}<br><br>`;
+
+  if (otros.trim().length > 0) resultado += `.- Otros:<br>${otros.replace(/\n/g, '<br>')}<br><br>`;
+
+  const paracetamolVal = buscarParacetamolObj(textoOriginal);
+  if (paracetamolVal) resultado += formatParam('Paracetamol', paracetamolVal) + '<br>';
+
+  return resultado || 'No se encontraron parámetros conocidos.';
+}
+
+// --- UI / Eventos ---
+
+  const parseBtn = document.getElementById('parseLabsBtn');
+  const clearBtn = document.getElementById('clearLabsBtn');
+  const loadExampleBtn = document.getElementById('loadExampleBtn');
+  const inputLabs = document.getElementById('inputLabs');
+  const labsOutput = document.getElementById('labsOutput');
+
+  parseBtn.addEventListener('click', () => {
+    const texto = inputLabs.value;
+    labsOutput.innerHTML = parseLabs(texto);
+  });
+  clearBtn.addEventListener('click', () => { inputLabs.value = ''; labsOutput.innerHTML = ''; });
+  loadExampleBtn.addEventListener('click', () => { inputLabs.value = SAMPLE_LABS; labsOutput.innerHTML = parseLabs(SAMPLE_LABS); });
+
+  // Dosis
+  const calcDoseBtn = document.getElementById('calcDoseBtn');
+  calcDoseBtn.addEventListener('click', () => {
+    const w = parseFloat(document.getElementById('weightKg').value);
+    let mgkg = parseFloat(document.getElementById('doseMgKg').value);
+    const out = document.getElementById('doseResult');
+    if (!w || !mgkg) { out.textContent = 'Introduce peso y dosis (mg/kg).'; return; }
+    // Special rule: paracetamol <10 kg → 7.5 mg/kg/dosis
+    const drugNameVal = (drugInput && drugInput.value) ? drugInput.value.trim() : '';
+    const normalizedDrugCalc = normalizeDrugName(drugNameVal);
+    const drugName = drugNameVal.toLowerCase();
+    const variant = document.getElementById('drugVariant').value;
+    if (normalizedDrugCalc && normalizedDrugCalc.includes('paracetamol') && w < 10) {
+      mgkg = 7.5;
+      if (document.getElementById('doseMgKg')) document.getElementById('doseMgKg').value = mgkg;
+    }
+    const freq = parseFloat(document.getElementById('freqHrs').value);
+    const dosesPerDay = freq && freq > 0 ? Math.round(24 / freq) : 1;
+    let doseMg;
+    if (currentDoseType === "daily") {
+      doseMg = mgkg * w / dosesPerDay;
+    } else {
+      doseMg = mgkg * w;
+    }
+    let texto = `Peso: ${w} kg\nDosis por administración: ${doseMg.toFixed(2)} mg`;
+    // Calculate ml if concentration available
+    const noteEl = document.getElementById('drugNote');
+    const note = noteEl ? noteEl.textContent : '';
+    const conc = currentConc;
+    if (conc) {
+      const doseMl = doseMg / (conc.mg / conc.ml);
+      if (drugName.includes('ibuprofeno')) {
+        texto += `\nVolumen suspensión 20 mg/ml: ${(doseMg / 20).toFixed(2)} ml`;
+        texto += `\nVolumen suspensión 40 mg/ml: ${(doseMg / 40).toFixed(2)} ml`;
+      } else {
+        texto += `\nVolumen correspondiente: ${doseMl.toFixed(2)} ml`;
+      }
+      if (drugName.includes('metamizol') && variant === 'oral' && doseMl < 1) {
+        const drops = doseMl * 20;
+        texto += ` (${drops.toFixed(0)} gotas)`;
+      }
+    }
+    if (freq && freq > 0) {
+      const dosesPerDay = Math.round(24 / freq);
+      texto += `\nFrecuencia: cada ${freq} h → ${dosesPerDay} dosis/día`;
+    }
+    // Añadir enlace a pediamecum/Referencia en el resultado
+    let url = '';
+    if (drugNameVal) {
+      const variantEl = document.getElementById('drugVariant');
+      const variantText = (variantEl && variantEl.style.display !== 'none' && variantEl.value) ? (' ' + variantEl.options[variantEl.selectedIndex].text) : '';
+      const q = encodeURIComponent('pediamecum ' + drugNameVal + variantText);
+      url = `https://www.google.com/search?q=${q}`;
+      out.innerHTML = texto.replace(/\n/g,'<br>') + `<br><br><a href="${url}" target="_blank" rel="noopener">Abrir pediamecum: ${drugNameVal}</a>`;
+    } else {
+      out.textContent = texto;
+    }
+  });
+
+  // Sueros
+  const calcFluidsBtn = document.getElementById('calcFluidsBtn');
+  calcFluidsBtn.addEventListener('click', () => {
+    const w = parseFloat(document.getElementById('weightKgFluids').value);
+    const bolus = parseFloat(document.getElementById('bolusMlKg').value);
+    const sex = (document.getElementById('patientSex') || {}).value || 'male';
+    const deh = parseFloat((document.getElementById('dehydrationPercent') || {}).value || 0);
+    const out = document.getElementById('fluidsResult');
+    if (!w || isNaN(w)) { out.textContent = 'Introduce peso (kg).'; return; }
+
+    // Holliday-Segar (ml/day): 0-10 kg -> 100 ml/kg/day; 10-20 kg -> 50 ml/kg/day; >20 kg -> 20 ml/kg/day
+    let maintDaily = 0;
+    if (w <= 10) maintDaily = w * 100;
+    else if (w <= 20) maintDaily = 1000 + (w - 10) * 50;
+    else maintDaily = 1500 + (w - 20) * 20;
+
+    // Deshidratación: porcentaje * kg * 10 (ml)
+    const extraDeh = (deh && deh > 0) ? (deh * w * 10) : 0;
+
+    // Total diario y ritmo por hora
+    const totalDaily = maintDaily + extraDeh;
+
+    // Límites por sexo
+    const dailyCap = (sex === 'female') ? 2000 : 2500;
+    const capped = totalDaily > dailyCap;
+    const finalDaily = capped ? dailyCap : totalDaily;
+    const hourly = finalDaily / 24;
+
+    // Bolo (se muestra aparte)
+    let texto = `Peso: ${w} kg\nMantenimiento (Holliday-Segar): ${maintDaily.toFixed(0)} ml/24h`;
+    if (extraDeh > 0) texto += `\nAjuste por deshidratación (${deh}%): ${extraDeh.toFixed(0)} ml`;
+    texto += `\nTotal (sin tope): ${totalDaily.toFixed(0)} ml/24h`;
+    if (capped) texto += `\nAplicado tope por sexo: ${dailyCap} ml/24h (resultado limitado)`;
+    texto += `\nRitmo aproximado: `;
+    const ritmo = (hourly > 85) ? `<strong>${hourly.toFixed(1)} ml/h</strong>` : `${hourly.toFixed(1)} ml/h`;
+    texto += ritmo + ` (85 ml/h velocidad habitual máxima)`;
+
+    if (bolus && bolus > 0) {
+      const boloMl = bolus * w;
+      texto += `\nBolo: ${bolus} ml/kg → ${boloMl.toFixed(1)} ml`;
+    } else {
+      texto += `\nBolo sugerido (pediatría/hipovolemia): 20 ml/kg → ${(20*w).toFixed(1)} ml`;
+    }
+
+    out.innerHTML = texto.replace(/\n/g,'<br>');
+  });
+
+  // Sueros Neonatos
+  const faseRadios = document.querySelectorAll('input[name="fase"]');
+  const prediureticaInputs = document.getElementById('prediureticaInputs');
+  const diureticaInputs = document.getElementById('diureticaInputs');
+  const prediureticaFormula = document.getElementById('prediureticaFormula');
+  const diureticaFormula = document.getElementById('diureticaFormula');
+
+  faseRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      if (radio.value === 'prediuretica') {
+        prediureticaInputs.style.display = '';
+        diureticaInputs.style.display = 'none';
+        prediureticaFormula.style.display = '';
+        diureticaFormula.style.display = 'none';
+      } else {
+        prediureticaInputs.style.display = 'none';
+        diureticaInputs.style.display = '';
+        prediureticaFormula.style.display = 'none';
+        diureticaFormula.style.display = '';
+      }
+    });
+  });
+
+  const calcNeonatalFluidsBtn = document.getElementById('calcNeonatalFluidsBtn');
+  calcNeonatalFluidsBtn.addEventListener('click', () => {
+    const fase = document.querySelector('input[name="fase"]:checked').value;
+    const out = document.getElementById('neonatalFluidsResult');
+
+    if (fase === 'prediuretica') {
+      const peso = parseFloat(document.getElementById('pesoPred').value);
+      const mlKgDia = parseFloat(document.getElementById('mlKgDia').value);
+      const calcio = parseFloat(document.getElementById('calcioMeqKg').value);
+
+      if (!peso || !mlKgDia || !calcio) {
+        out.textContent = 'Introduce peso, líquidos y calcio.';
+        return;
+      }
+
+      try {
+        // Validar rango
+        let rango;
+        if (peso <= 1.5) rango = [80, 90];
+        else if (peso < 2.5) rango = [70, 80];
+        else rango = [60, 80];
+
+        if (!(rango[0] <= mlKgDia && mlKgDia <= rango[1])) {
+          throw new Error(`Líquidos fuera de rango ${rango[0]}-${rango[1]}`);
+        }
+        if (!(1 <= calcio && calcio <= 2)) {
+          throw new Error('Calcio debe estar entre 1 y 2');
+        }
+
+        const volumenTotal = peso * mlKgDia;
+        const ritmoHora = volumenTotal / 24;
+        const calcioTotal = peso * calcio;
+        const mlGc10 = calcioTotal / 0.46;
+        const volSg = volumenTotal - mlGc10;
+        const gramosGlucosa = volSg * 0.10;
+        const mgGlucosa = gramosGlucosa * 1000;
+        const mgKgMin = mgGlucosa / (peso * 1440);
+
+        let texto = `Fase Prediurética\nPeso: ${peso} kg\nVolumen total: ${volumenTotal.toFixed(2)} ml/día\nRitmo: ${ritmoHora.toFixed(2)} ml/h\nGluconato cálcico 10%: ${mlGc10.toFixed(2)} ml\nSG 10%: ${volSg.toFixed(2)} ml\nGlucosa: ${mgKgMin.toFixed(2)} mg/kg/min`;
+        out.innerHTML = texto.replace(/\n/g,'<br>');
+      } catch (e) {
+        out.textContent = e.message;
+      }
+    } else {
+      const peso = parseFloat(document.getElementById('pesoDiur').value);
+      const mlKgDia = parseFloat(document.getElementById('mlKgDiaDiur').value);
+      const na = parseFloat(document.getElementById('naMeqKg').value);
+      const k = parseFloat(document.getElementById('kMeqKg').value);
+      const ca = parseFloat(document.getElementById('caMeqKg').value);
+
+      if (!peso || !mlKgDia || !na || !k || !ca) {
+        out.textContent = 'Introduce peso, líquidos, Na, K y Ca.';
+        return;
+      }
+
+      try {
+        // Validar rango
+        let rango;
+        if (peso <= 1.5) rango = [90, 120];
+        else if (peso < 2.5) rango = [80, 120];
+        else rango = [70, 120];
+
+        if (!(rango[0] <= mlKgDia && mlKgDia <= rango[1])) {
+          throw new Error(`Líquidos fuera de rango ${rango[0]}-${rango[1]}`);
+        }
+        if (!(2 <= na && na <= 4)) {
+          throw new Error('Na debe estar entre 2 y 4');
+        }
+        if (!(1 <= k && k <= 2)) {
+          throw new Error('K debe estar entre 1 y 2');
+        }
+        if (!(1 <= ca && ca <= 2)) {
+          throw new Error('Ca debe estar entre 1 y 2');
+        }
+
+        const volumenTotal = peso * mlKgDia;
+        const ritmoHora = volumenTotal / 24;
+        const naTotal = peso * na;
+        const mlClna20 = naTotal / 3.4;
+        const kTotal = peso * k;
+        const mlClk2m = kTotal / 2;
+        const caTotal = peso * ca;
+        const mlGc10 = caTotal / 0.46;
+        const volSg = volumenTotal - (mlClna20 + mlClk2m + mlGc10);
+        const gramosGlucosa = volSg * 0.10;
+        const mgGlucosa = gramosGlucosa * 1000;
+        const mgKgMin = mgGlucosa / (peso * 1440);
+
+        let texto = `Fase Diurética\nPeso: ${peso} kg\nVolumen total: ${volumenTotal.toFixed(2)} ml/día\nRitmo: ${ritmoHora.toFixed(2)} ml/h\nClNa 20%: ${mlClna20.toFixed(2)} ml\nClK 2M: ${mlClk2m.toFixed(2)} ml\nGluconato cálcico 10%: ${mlGc10.toFixed(2)} ml\nSG 10%: ${volSg.toFixed(2)} ml\nGlucosa: ${mgKgMin.toFixed(2)} mg/kg/min`;
+
+        out.innerHTML = texto.replace(/\n/g,'<br>');
+      } catch (e) {
+        out.textContent = e.message;
+      }
+    }
+  });
+
+  // --- Pediamecum / Favorites behavior ---
+  const drugInput = document.getElementById('drugName');
+  const doseInput = document.getElementById('doseMgKg');
+
+  // Dosis recomendadas (mg/kg) o instrucciones por principio activo
+  const DOSE_BY_DRUG = {
+    'paracetamol': {
+      val: 15,
+      freqHrs: 8,
+      freqText: '6-8 h (3-4 dosis)',
+      conc: {mg: 100, ml: 1},
+      note: 'Paracetamol oral/IV 15 mg/kg/dosis cada 6-8 h; suspensión 100 mg/5 ml (Apiretal). Si <10 kg: 7.5 mg/kg/dosis.'
+    },
+    'ibuprofeno': {
+      val: 7,
+      freqHrs: 8,
+      freqText: '8 h',
+      variants: [
+        { id: 'analgesia', label: 'Analgesia (7 mg/kg)', val: 7, conc: {mg:20, ml:1}, note: '7 mg/kg/dosis c/8 h (jarabe 20 mg/ml).' },
+        { id: 'antiinflamatorio', label: 'Antiinflamatorio (10 mg/kg)', val: 10, conc: {mg:40, ml:1}, note: '10 mg/kg/dosis c/8 h antiinflamatorio.' }
+      ],
+      note: 'Ibuprofeno oral 7 mg/kg/dosis c/8 h (analgesia) o 10 mg/kg/dosis c/8 h (antiinflamatorio); suspensiones 20 mg/ml o 40 mg/ml.'
+    },
+    'metamizol': {
+      val: 15,
+      freqHrs: 8,
+      freqText: '8 h',
+      conc: {mg:500, ml:1},
+      variants: [
+        { id: 'oral', label: 'Oral', val: 15, conc: {mg:500, ml:1}, note: '15 mg/kg/dosis c/8 h (suspensión 500 mg/ml - Metalgial).' },
+        { id: 'iv', label: 'Intravenoso', val: 20, conc: {mg:500, ml:1}, note: '20 mg/kg/dosis c/8 h (IV); gotas: 1 ml = 20 gotas.' }
+      ],
+      note: 'Metamizol oral 15 mg/kg c/8 h; IV 20 mg/kg c/8 h. Suspensión 500 mg/ml. 1 ml = 20 gotas.'
+    },
+    'penicilina': {
+      val: null,
+      freqHrs: 12,
+      freqText: '12 h',
+      note: 'Si <27 kg: 1 sobre de 250 mg cada 12 h durante 10 días. Si >=27 kg: 2 sobres cada 12 h durante 10 días.'
+    },
+    'amoxicilina': {
+      val: null,
+      freqHrs: 8,
+      freqText: '8 h',
+      conc: {mg: 250, ml: 5},
+      doseType: "daily",
+      note: 'Amoxicilina oral 50 mg/kg/día (faringoamigdalitis) cada 8 h durante 7 días (suspensión 250 mg/5 ml). Para otitis/neumonía: 80 mg/kg/día cada 8 h durante 7 días.'
+    },
+    'amoxicilina-iv': {
+      val: null,
+      freqHrs: 6,
+      freqText: '6 h',
+      note: 'Amoxicilina IV cada 6 h (según indicación).'
+    },
+    'ampicilina': {
+      val: null,
+      note: 'Ampicilina IV: 100 mg/kg/día.'
+    },
+    'amoxicilina-clavulánico': {
+      val: null,
+      freqHrs: 8,
+      freqText: '8 h',
+      conc: {mg: 100, ml: 1},
+      doseType: "daily",
+      note: 'Amoxicilina‑clavulánico oral: 50–80 mg/kg/día (según indicación) durante 7 días.'
+    },
+    'amoxicilina-clavulánico-iv': {
+      val: null,
+      freqHrs: 6,
+      freqText: '6 h',
+      note: 'Amoxicilina‑clavulánico IV: pauta cada 6 h (según indicación).'
+    },
+    'azitromicina': {
+      val: 10,
+      freqHrs: 24,
+      freqText: '24 h',
+      doseType: "perDose",
+      variants: [
+        { id: 'estandar', label: 'General 10 mg/kg', val: 10, conc: {mg:200, ml:5}, note: 'Azitromicina 10 mg/kg/día cada 24 h durante 3 o 5 días; suspensión 200 mg/5 ml.' },
+        { id: 'faringo', label: 'Faringoamigdalitis 20 mg/kg', val: 20, conc: {mg:200, ml:5}, note: 'Azitromicina para faringoamigdalitis 20 mg/kg/día durante 3 días.' },
+        { id: 'tosferina-u6m', label: 'Tos ferina <6m', val: 10, conc: {mg:200, ml:5}, note: 'Tos ferina <6 meses: 10 mg/kg/día durante 5 días.' },
+        { id: 'tosferina->6m', label: 'Tos ferina >6m', val: 10, conc: {mg:200, ml:5}, note: 'Tos ferina >6 meses: día 1 → 10 mg/kg; días 2–5 → 5 mg/kg/día.' }
+      ],
+      note: 'Azitromicina según indicación; pauta y duración varían por proceso.'
+    },
+    'fosfomicina': {
+      val: null,
+      freqHrs: 24,
+      freqText: 'dosis única',
+      doseType: "perDose",
+      note: 'Fosfomicina oral 3 g, dosis única (adultos).'
+    },
+    'cefuroxima': {
+      val: null,
+      freqHrs: 12,
+      freqText: '12 h',
+      conc: {mg: 250, ml: 5},
+      doseType: "perDose",
+      note: 'Cefuroxima oral 30 mg/kg/día dividido c/12 h durante 5 días; suspensión 250 mg/5 ml.'
+    },
+    'cefixima': {
+      val: 8,
+      freqHrs: 24,
+      freqText: '12 h (día 1) / 24 h (día 2–10)',
+      doseType: "perDose",
+      note: 'Cefixima oral 8 mg/kg: día 1 c/12 h; días 2–10 8 mg/kg/día cada 24 h; suspensión 100 mg/5 ml.'
+    },
+    'cefadroxilo': {
+      val: null,
+      freqHrs: 12,
+      freqText: '12 h',
+      note: 'Cefadroxilo 30 mg/kg/día cada 12 h durante 10 días.'
+    },
+    'cloxacilina': {
+      val: null,
+      conc: {mg: 125, ml: 5},
+      note: 'Cloxacilina según indicación.'
+    },
+    'josamicina': {
+      val: null,
+      freqHrs: 24,
+      conc: {mg: 500, ml: 5},
+      doseType: "perDose",
+      note: 'Josamicina según indicación.'
+    },
+    'prednisona': {
+      val: null,
+      conc: {mg: 3, ml: 1},
+      note: 'Prednisona según indicación.'
+    },
+    'dexclorfeniramina': {
+      val: 0.04,
+      freqHrs: 8,
+      freqText: '6-8 h (3-4 dosis)',
+      conc: {mg: 2, ml: 5},
+      note: 'Dexclorfeniramina oral 0.04 mg/kg/dosis c/6-8 h; IM/IV 0.15 mg/kg/dosis.'
+    },
+    'ondansetrón': {
+      val: 0.15,
+      freqHrs: 8,
+      freqText: '8 h',
+      note: 'Ondansetrón oral/IV 0.15 mg/kg/dosis cada 8 h.'
+    },
+    'salbutamol': {
+      val: null,
+      freqHrs: null,
+      freqText: 'según indicación',
+      note: 'Salbutamol nebulizado 0.03 ml/kg (mínimo 0.25 ml, máximo 1 ml).'
+    },
+    'bromuro de ipratropio': {
+      val: null,
+      freqHrs: null,
+      freqText: 'según indicación',
+      note: 'Ipratropio: <30 kg 250 mcg; >=30 kg 500 mcg (nebulizado).'
+    },
+    'dexametasona': {
+      val: 0.3,
+      freqHrs: 24,
+      freqText: 'dosis única',
+      doseType: "perDose",
+      note: 'Dexametasona oral 0.3 mg/kg dosis única (o 0.6 mg/kg según indicación), máximo 10 mg.'
+    },
+    'adrenalina': {
+      val: 0.01,
+      freqHrs: null,
+      freqText: 'según vía',
+      variants: [
+        { id: 'im', label: 'IM 1/1000', val: 0.01, note: 'IM 1/1000: 0.01 mg/kg; si <30 kg usar 0.15 mg, si >=30 kg 0.3 mg.' },
+        { id: 'nebulizada', label: 'Nebulizada', val: 0.5, note: 'Nebulizada 0.5 mg/kg (máx 5 mg).' },
+        { id: 'iv', label: 'IV diluida 1/10000', val: null, note: 'IV 1/10000: preparar 1 ml adrenalina 1/1000 + 9 ml SSF; dar 0.1 ml/kg (si intratraqueal x10).' }
+      ],
+      note: 'Adrenalina IM 1/1000 0.01 mg/kg. Nebulizada e IV con pautas específicas.'
+    },
+    'ketorolaco': {
+      val: 1,
+      freqHrs: 8,
+      freqText: '6-8 h (3-4 dosis)',
+      note: 'Ketorolaco oral 1 mg/kg/dosis c/6-8 h (máx acumulado 40 mg/día). IV/IM: ver edad/peso y límites.'
+    },
+    'tramadol': {
+      val: 2,
+      freqHrs: 8,
+      freqText: '6-8 h (3-4 dosis)',
+      note: 'Tramadol 2 mg/kg/dosis cada 6-8 h (3-4 dosis).'
+    },
+    'cloruro morfico': {
+      val: 0.1,
+      freqHrs: 3,
+      freqText: '2-3 h',
+      note: 'Cloruro mórfico SC/IV 0.1 mg/kg/dosis en 5 minutos cada 2-3 h.'
+    },
+    'hidroxicina': {
+      val: null,
+      freqHrs: 12,
+      freqText: '8-12 h',
+      conc: {mg: 10, ml: 5},
+      note: 'Hidroxicina (Atarax) 2 mg/kg/día dividido cada 8-12 h.'
+    },
+    'prednisolona': {
+      val: null,
+      freqHrs: 24,
+      freqText: '24 h',
+      conc: {mg: 7, ml: 1},
+      doseType: "perDose",
+      note: 'Prednisolona 1–2 mg/kg/día durante 3–5 días.'
+    },
+    'hidrocortisona': {
+      val: null,
+      freqHrs: 24,
+      freqText: 'dividido',
+      doseType: "perDose",
+      note: 'Hidrocortisona IV/IM 8–10 mg/kg/día (dosis máxima 300 mg/día).'
+    },
+    'Abacavir'
+      val: 8,
+      freqHrs: 12,
+      freqText: 'dividido',
+      doseType: "perDose",
+      note: 'Abacavir VO 8mg/kg cada 12 horas (dosis máxima 300 mg cada 12 horas o 600 mg cada 24 horas) Mayores de 3 meses, <3 meses off-label. Se debe determinar HLA-B*5701.'
+    },
+    
+}
+
+  };
+
+  let currentConc = null;
+  let currentDoseType = "perDose";
+
+  function normalizeDrugName(s) {
+    if (!s) return '';
+    return s.toString().toLowerCase().replace(/[^a-z0-9\-áéíóúüñ ]/g,'').trim();
+  }
+
+  function setDoseForDrug(name) {
+    const key = normalizeDrugName(name);
+    const variantSelect = document.getElementById('drugVariant');
+    const noteEl = document.getElementById('drugNote');
+    const helpBtn = document.getElementById('drugHelp');
+    const freqEl = document.getElementById('freqHrs');
+
+    // try direct hit
+    if (DOSE_BY_DRUG[key]) {
+      const entry = DOSE_BY_DRUG[key];
+      // handle variants if present
+      if (entry.variants && Array.isArray(entry.variants) && variantSelect) {
+        variantSelect.innerHTML = '';
+        entry.variants.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = v.label;
+          opt.dataset.val = v.val;
+          opt.dataset.note = v.note || '';
+          variantSelect.appendChild(opt);
+        });
+        variantSelect.style.display = '';
+        const first = entry.variants[0];
+        if (first && doseInput) doseInput.value = first.val;
+        if (noteEl) noteEl.textContent = first ? first.note : (entry.note || '');
+        currentConc = first ? first.conc : entry.conc || null;
+        currentDoseType = entry.doseType || "perDose";
+      } else if (variantSelect) {
+        variantSelect.style.display = 'none';
+        variantSelect.innerHTML = '';
+      }
+
+      if (entry.val !== null && doseInput && (!entry.variants || entry.variants.length === 0)) {
+        doseInput.value = entry.val;
+      } else if (doseInput && (!entry.val || entry.val === null)) {
+        doseInput.value = '';
+        doseInput.placeholder = entry.note || '';
+      }
+      currentConc = entry.conc || null;
+      currentDoseType = entry.doseType || "perDose";
+
+      // Set frequency default (value for calculations and placeholder for human text)
+      if (freqEl) {
+        if (entry.freqHrs !== undefined && entry.freqHrs !== null) {
+          freqEl.value = entry.freqHrs;
+        } else if (entry.freqText) {
+          freqEl.value = '';
+          freqEl.placeholder = entry.freqText;
+        } else {
+          freqEl.value = '';
+          freqEl.placeholder = '';
+        }
+      }
+
+      if (noteEl) noteEl.textContent = entry.note || '';
+      if (helpBtn) helpBtn.title = entry.note || '';
+
+      const out = document.getElementById('doseResult');
+      if (out) out.textContent = `Sugerencia: ${entry.note || 'Ver dosis'}`;
+      return;
+    }
+
+    // try matching if key contains known drug names (eg. 'amoxicilina clavul' )
+    for (let k in DOSE_BY_DRUG) {
+      if (key.includes(k)) {
+        // reuse canonical entry handling
+        setDoseForDrug(k);
+        return;
+      }
+    }
+
+    // no suggestion
+    if (doseInput) doseInput.placeholder = '';
+    if (variantSelect) { variantSelect.style.display = 'none'; variantSelect.innerHTML = ''; }
+  }
+
+  // When weight is entered, show drug select
+  const weightKgEl = document.getElementById('weightKg');
+  const drugSelectEl = document.getElementById('drugSelect');
+  if (weightKgEl && drugSelectEl) {
+    weightKgEl.addEventListener('blur', () => {
+      if (weightKgEl.value.trim()) {
+        drugSelectEl.innerHTML = '<option value="">Selecciona un medicamento</option>';
+        Object.keys(DOSE_BY_DRUG).sort().forEach(key => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+          drugSelectEl.appendChild(opt);
+        });
+        drugSelectEl.style.display = '';
+      } else {
+        drugSelectEl.style.display = 'none';
+        drugSelectEl.innerHTML = '';
+      }
+    });
+  }
+
+  // When drug selected, set drugName and trigger setDoseForDrug
+  if (drugSelectEl) {
+    drugSelectEl.addEventListener('change', () => {
+      if (drugSelectEl.value) {
+        drugInput.value = drugSelectEl.value;
+        setDoseForDrug(drugSelectEl.value);
+      }
+    });
+  }
+
+  // When user changes or blurs the drug input, try to set recommended dose
+  if (drugInput) {
+    drugInput.addEventListener('change', (e) => setDoseForDrug(drugInput.value));
+    drugInput.addEventListener('blur', (e) => setDoseForDrug(drugInput.value));
+  }
+
+  // Handle variant selection changes
+  const variantSelectEl = document.getElementById('drugVariant');
+  if (variantSelectEl) {
+    variantSelectEl.addEventListener('change', (e) => {
+      const opt = variantSelectEl.options[variantSelectEl.selectedIndex];
+      if (opt && doseInput) {
+        const v = opt.dataset.val; const note = opt.dataset.note || '';
+        doseInput.value = v || '';
+        const noteEl = document.getElementById('drugNote'); if (noteEl) noteEl.textContent = note;
+        // Set currentConc
+        const drugKey = normalizeDrugName(drugInput.value);
+        const entry = DOSE_BY_DRUG[drugKey];
+        if (entry && entry.variants) {
+          const variant = entry.variants.find(v => v.id === opt.value);
+          currentConc = variant ? variant.conc : entry.conc || null;
+          currentDoseType = entry.doseType || "perDose";
+        } else {
+          currentConc = entry ? entry.conc : null;
+          currentDoseType = entry ? entry.doseType || "perDose" : "perDose";
+        }
+      }
+    });
+  }
+
+  // Ensure only one initial details is open at a time inside pediamecum
+  const initialDetails = document.querySelectorAll('.pediamecum .initial');
+  initialDetails.forEach(d => {
+    d.addEventListener('toggle', (ev) => {
+      if (d.open) {
+        initialDetails.forEach(other => { if (other !== d) other.open = false; });
+      }
+    });
+  });
+});
+  </script>
+</body>
+</html>
