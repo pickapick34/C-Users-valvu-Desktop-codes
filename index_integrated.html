@@ -66,7 +66,10 @@
         <input id="weightKg" type="number" step="any" />
         <select id="drugSelect" style="display:none; width:100%; padding:8px; border-radius:6px; border:1px solid #ddd; box-sizing:border-box; margin-top:8px;"></select>
         <label for="drugName">Fármaco / Principio activo</label>
-        <input id="drugName" type="text" placeholder="p. ej. Paracetamol" />
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="drugName" type="text" placeholder="p. ej. Paracetamol" style="flex:1" />
+          <button id="drugHelp" type="button" class="small" title="Busca un fármaco para ver dosis recomendadas">Ayuda</button>
+        </div>
         <select id="drugVariant" style="display:none"></select>
         <div style="display:flex; gap:8px; margin-top:8px;">
           <div style="flex:1">
@@ -946,15 +949,13 @@ function parseLabs(textoOriginal) {
       doseType: "perDose",
       note: 'Hidrocortisona IV/IM 8–10 mg/kg/día (dosis máxima 300 mg/día).'
     },
-    'Abacavir'
+    'abacavir': {
       val: 8,
       freqHrs: 12,
       freqText: 'dividido',
       doseType: "perDose",
       note: 'Abacavir VO 8mg/kg cada 12 horas (dosis máxima 300 mg cada 12 horas o 600 mg cada 24 horas) Mayores de 3 meses, <3 meses off-label. Se debe determinar HLA-B*5701.'
     },
-    
-}
 
   };
 
@@ -963,8 +964,19 @@ function parseLabs(textoOriginal) {
 
   function normalizeDrugName(s) {
     if (!s) return '';
-    return s.toString().toLowerCase().replace(/[^a-z0-9\-áéíóúüñ ]/g,'').trim();
+    return s
+      .toString()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\-ñ ]/g, '')
+      .trim();
   }
+
+  const DOSE_BY_DRUG_NORMALIZED = {};
+  Object.keys(DOSE_BY_DRUG).forEach((k) => {
+    DOSE_BY_DRUG_NORMALIZED[normalizeDrugName(k)] = DOSE_BY_DRUG[k];
+  });
 
   function setDoseForDrug(name) {
     const key = normalizeDrugName(name);
@@ -974,8 +986,8 @@ function parseLabs(textoOriginal) {
     const freqEl = document.getElementById('freqHrs');
 
     // try direct hit
-    if (DOSE_BY_DRUG[key]) {
-      const entry = DOSE_BY_DRUG[key];
+    if (DOSE_BY_DRUG_NORMALIZED[key]) {
+      const entry = DOSE_BY_DRUG_NORMALIZED[key];
       // handle variants if present
       if (entry.variants && Array.isArray(entry.variants) && variantSelect) {
         variantSelect.innerHTML = '';
@@ -1029,7 +1041,7 @@ function parseLabs(textoOriginal) {
     }
 
     // try matching if key contains known drug names (eg. 'amoxicilina clavul' )
-    for (let k in DOSE_BY_DRUG) {
+    for (let k in DOSE_BY_DRUG_NORMALIZED) {
       if (key.includes(k)) {
         // reuse canonical entry handling
         setDoseForDrug(k);
@@ -1079,6 +1091,17 @@ function parseLabs(textoOriginal) {
     drugInput.addEventListener('blur', (e) => setDoseForDrug(drugInput.value));
   }
 
+  // Quick help: open Pediamecum search for the current drug
+  const drugHelpBtn = document.getElementById('drugHelp');
+  if (drugHelpBtn) {
+    drugHelpBtn.addEventListener('click', () => {
+      const currentDrug = (drugInput && drugInput.value ? drugInput.value.trim() : '');
+      if (!currentDrug) return;
+      const query = encodeURIComponent(`pediamecum ${currentDrug}`);
+      window.open(`https://www.google.com/search?q=${query}`, '_blank', 'noopener');
+    });
+  }
+
   // Handle variant selection changes
   const variantSelectEl = document.getElementById('drugVariant');
   if (variantSelectEl) {
@@ -1090,7 +1113,7 @@ function parseLabs(textoOriginal) {
         const noteEl = document.getElementById('drugNote'); if (noteEl) noteEl.textContent = note;
         // Set currentConc
         const drugKey = normalizeDrugName(drugInput.value);
-        const entry = DOSE_BY_DRUG[drugKey];
+        const entry = DOSE_BY_DRUG_NORMALIZED[drugKey];
         if (entry && entry.variants) {
           const variant = entry.variants.find(v => v.id === opt.value);
           currentConc = variant ? variant.conc : entry.conc || null;
